@@ -4,16 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b3341">
-  <meta name="description" content="Grand Line Quiz — 10 000 questions sur tout l’univers One Piece.">
+  <meta name="description" content="Grand Line Quiz — quiz One Piece écrit à la main, La Route de Grand Line, Memory du Sunny et quatre mini-jeux de pirate.">
   <title>Grand Line Quiz — Le défi ultime</title>
   <link rel="icon" href="assets/jolly-roger.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <link rel="stylesheet" href="gameplay.css?v=23">
-  <link rel="stylesheet" href="polish.css?v=2">
-  <link rel="stylesheet" href="one-piece.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=20261209">
+  <link rel="stylesheet" href="gameplay.css?v=20261209">
+  <link rel="stylesheet" href="polish.css?v=20261209">
+  <link rel="stylesheet" href="one-piece.css?v=20261209">
+  <link rel="stylesheet" href="arcade.css?v=20261209">
+  <link rel="stylesheet" href="games/bounty.css?v=20261209">
+  <link rel="stylesheet" href="games/wanted.css?v=20261209">
+  <link rel="stylesheet" href="games/plank.css?v=20261209">
+  <link rel="stylesheet" href="games/crews.css?v=20261209">
 </head>
 <body>
   <div class="sky" aria-hidden="true"><span class="star s1"></span><span class="star s2"></span><span class="star s3"></span></div>
@@ -33,7 +38,7 @@
       <div class="hero-copy">
         <p class="eyebrow">À LA CONQUÊTE DES MERS</p>
         <h1>TESTE TON <span>HAKI</span></h1>
-        <p>10 000 questions à travers les personnages, arcs, îles, équipages et mystères de One Piece.</p>
+        <p id="heroText">Des centaines de questions écrites à la main sur les personnages, arcs, îles, équipages et mystères de One Piece — plus quatre mini-jeux de pirate.</p>
       </div>
 
       <div class="mode-grid">
@@ -42,26 +47,7 @@
           <span class="mode-text"><small>DE 5 À 50 QUESTIONS</small><strong>LA ROUTE DE GRAND LINE</strong><em>Le quiz principal avec bonus et thèmes personnalisés</em></span>
           <span class="arrow">›</span>
         </button>
-        <button class="mode-card" data-mode="speed">
-          <span class="mode-icon">⚡</span>
-          <span class="mode-text"><small>DUELS ÉCLAIR À 2 CHOIX</small><strong>GEAR RUSH</strong><em>Fais monter ton Gear avant la fin du temps</em></span>
-          <span class="arrow">›</span>
-        </button>
-        <button class="mode-card" data-mode="survival">
-          <span class="mode-icon">♥</span>
-          <span class="mode-text"><small>12 ADVERSAIRES • CHOIX TACTIQUES</small><strong>GUERRE AU SOMMET</strong><em>Attaque, équilibre ou observation avant chaque duel</em></span>
-          <span class="arrow">›</span>
-        </button>
-        <button class="mode-card" data-mode="daily">
-          <span class="mode-icon">🧭</span>
-          <span class="mode-text"><small>7 ÎLES • DIFFICULTÉ ASCENDANTE</small><strong>LOG POSE DU JOUR</strong><em>Le même itinéraire quotidien jusqu’au niveau impossible</em></span>
-          <span class="arrow">›</span>
-        </button>
-        <button class="mode-card special-mode" data-mode="truefalse">
-          <span class="mode-icon">🐌</span>
-          <span class="mode-text"><small>15 AFFIRMATIONS • 3 ERREURS MAXIMUM</small><strong>DEN DEN VRAI / FAUX</strong><em>Confirme ou rejette les messages reçus</em></span>
-          <span class="arrow">›</span>
-        </button>
+        <!-- Les cartes des jeux arcade (window.QUIZ_GAMES) sont insérées ici par app.js, triées par « order ». -->
         <button class="mode-card special-mode" data-mode="memory">
           <span class="mode-icon">🧠</span>
           <span class="mode-text"><small>JEU DE MÉMOIRE 1V1</small><strong>MEMORY DU SUNNY</strong><em>Associe chaque indice à sa réponse</em></span>
@@ -75,7 +61,7 @@
         <div><b id="rankStat">Mousse</b><span>RANG</span></div>
       </div>
       <div class="rank-progress"><div><span id="rankLevel">RANG 1 • MOUSSE</span><b id="rankProgressText">0 / 1 500 XP</b></div><div class="rank-track"><i id="rankProgressBar"></i></div><small id="rankNext">Prochain rang : Matelot</small></div>
-      <button class="leaderboard-link" id="leaderboardButton"><span>🏆</span><b>CLASSEMENT GRAND LINE</b><small>Voir le Top 10 local</small><i>›</i></button>
+      <button class="leaderboard-link" id="leaderboardButton"><span>🏆</span><b id="leaderboardButtonLabel">CLASSEMENT GRAND LINE</b><small>Voir le Top 10 local</small><i>›</i></button>
     </section>
 
     <section id="leaderboardScreen" class="screen leaderboard-screen">
@@ -149,7 +135,7 @@
     <section id="memoryScreen" class="screen memory-screen">
       <div class="game-head">
         <button class="icon-btn quit-btn" id="memoryQuitButton" aria-label="Quitter">✕</button>
-        <div class="progress-wrap"><div class="progress-meta"><span>CAPSULE MEMORY</span><span id="memoryMoves">0 COUP</span></div><div class="progress"><i id="memoryProgress"></i></div></div>
+        <div class="progress-wrap"><div class="progress-meta"><span id="memoryLabel">MEMORY DU SUNNY</span><span id="memoryMoves">0 COUP</span></div><div class="progress"><i id="memoryProgress"></i></div></div>
         <div class="timer" id="memoryTimer">0s</div>
       </div>
       <div class="mode-objective" id="memoryObjective">Retourne deux cartes et associe chaque indice One Piece à sa réponse.</div>
@@ -159,6 +145,16 @@
         <div class="duelist" id="playerTwo"><span>JOUEUR 2</span><b id="playerTwoScore">0</b></div>
       </div>
       <div class="memory-grid" id="memoryGrid"></div>
+    </section>
+
+    <section id="arcadeScreen" class="screen arcade-screen">
+      <div class="game-head">
+        <button class="icon-btn quit-btn" id="arcadeQuitButton" aria-label="Quitter">✕</button>
+        <div class="progress-wrap"><div class="progress-meta"><span id="arcadeLabel">MINI-JEU</span><span id="arcadeScore">0 POINT</span></div><div class="progress"><i id="arcadeProgress"></i></div></div>
+        <div class="timer" id="arcadeTimer">∞</div>
+      </div>
+      <div class="mode-objective" id="arcadeObjective"></div>
+      <div id="arcadeStage"></div>
     </section>
 
     <section id="resultScreen" class="screen result-screen">
@@ -176,9 +172,13 @@
     </section>
   </main>
 
-  <footer><span>GRAND LINE QUIZ</span><b>10 000</b> QUESTIONS • PROGRESSION LOCALE</footer>
-  <script src="wiki-bank.js?v=7"></script>
-  <script src="questions.js?v=5"></script>
-  <script src="app.js?v=4"></script>
+  <footer><span>GRAND LINE QUIZ</span><b id="footerCount">—</b> QUESTIONS • PROGRESSION LOCALE</footer>
+  <script src="config.js?v=20261209"></script>
+  <script src="questions.js?v=20261209"></script>
+  <script src="games/bounty.js?v=20261209"></script>
+  <script src="games/wanted.js?v=20261209"></script>
+  <script src="games/plank.js?v=20261209"></script>
+  <script src="games/crews.js?v=20261209"></script>
+  <script src="app.js?v=20261209"></script>
 </body>
 </html>

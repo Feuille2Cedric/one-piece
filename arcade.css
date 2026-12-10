@@ -1,0 +1,21 @@
+/* Écran générique des jeux arcade (#arcadeScreen). Les styles propres à
+   chaque jeu vivent dans games/<id>.css, scopés par .arcade-body[data-game]. */
+.arcade-screen{width:min(860px,calc(100% - 24px));padding-top:30px}
+.arcade-screen .game-head{margin-bottom:12px}
+.arcade-screen .progress-meta{gap:10px}
+.arcade-screen .progress-meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arcade-screen .progress-meta span:last-child{flex:none}
+.arcade-screen .mode-objective{max-width:640px;margin:-2px auto 14px;line-height:1.45}
+#arcadeStage{position:relative;min-width:0}
+.arcade-body{position:relative;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.arcade-body *,.arcade-body *::before,.arcade-body *::after{box-sizing:border-box}
+.arcade-body img,.arcade-body svg{max-width:100%}
+.arcade-error{text-align:center;padding:26px 20px}
+.arcade-error h2{margin:0 0 8px}
+.arcade-error p{margin:0 0 18px;opacity:.85}
+.mode-card.arcade-mode .mode-icon{font-size:26px;border-color:color-mix(in srgb,var(--mode-c) 55%,transparent)}
+.mode-card.arcade-mode .mode-text small{color:var(--mode-c)}
+@media(max-width:650px){
+  .arcade-screen{width:calc(100% - 16px);padding-top:22px}
+  .arcade-screen .game-head{gap:10px}
+}
