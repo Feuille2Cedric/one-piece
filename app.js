@@ -40,7 +40,7 @@
 
   /* ---------- Statistiques (clés et format historiques conservés) ---------- */
   const storageKey=CONFIG.storageKey||"quizStats";
-  const leaderboardLevels=["all",...LEVELS],defaults={games:0,answered:0,correct:0,best:0,xp:0,dailyBest:0,dailyDate:"",classicLeaderboards:{all:[],facile:[],moyen:[],difficile:[],impossible:[]}};
+  const leaderboardLevels=["all",...LEVELS],defaults={games:0,answered:0,correct:0,best:0,xp:0,dailyBest:0,dailyDate:"",dayStreak:0,lastPlayDay:"",classicLeaderboards:{all:[],facile:[],moyen:[],difficile:[],impossible:[]}};
   let stats;
   try{stats={...defaults,...JSON.parse(localStorage.getItem(storageKey))}}catch(e){stats={...defaults}}
   ["games","answered","correct","best","xp"].forEach(key=>{stats[key]=Number(stats[key])||0});
@@ -69,7 +69,7 @@
   /* ---------- Rangs, statistiques, classement ---------- */
   function rankInfo(){let index=0;for(let i=0;i<ranks.length;i++)if(stats.xp>=ranks[i].xp)index=i;const current=ranks[index],next=ranks[index+1];return{index,current,next,progress:next?Math.min(100,(stats.xp-current.xp)/(next.xp-current.xp)*100):100}}
   function updateStats(){
-    const r=rankInfo();$("#gamesStat").textContent=stats.games;$("#correctStat").textContent=stats.answered?Math.round(stats.correct/stats.answered*100)+"%":"0%";$("#rankStat").textContent=r.current.name;$("#bestStreak").textContent=stats.best;renderClassicLeaderboard();
+    const r=rankInfo();$("#gamesStat").textContent=stats.games;$("#correctStat").textContent=stats.answered?Math.round(stats.correct/stats.answered*100)+"%":"0%";$("#rankStat").textContent=r.current.name;$("#bestStreak").textContent=currentDayStreak();renderClassicLeaderboard();
     $("#rankLevel").textContent=`RANG ${r.index+1} • ${r.current.name.toUpperCase()}`;$("#rankProgressText").textContent=r.next?`${stats.xp-r.current.xp} / ${r.next.xp-r.current.xp} XP`:`${stats.xp} XP • MAX`;$("#rankProgressBar").style.width=r.progress+"%";$("#rankNext").textContent=r.next?`Prochain rang : ${r.next.name} à ${r.next.xp.toLocaleString("fr-FR")} XP`:(labels.maxRank||"Rang maximal atteint !");
   }
   function renderClassicLeaderboard(level=state.leaderboardDifficulty){
@@ -78,6 +78,10 @@
     entries.forEach((entry,index)=>{const item=document.createElement("li"),rank=document.createElement("b"),details=document.createElement("span"),score=document.createElement("strong"),date=new Date(entry.date),dateLabel=Number.isNaN(date.getTime())?"ancienne partie":date.toLocaleDateString("fr-FR"),levelLabel=entry.difficulty&&entry.difficulty!=="all"?String(entry.difficulty).toUpperCase():"TOUTES";rank.textContent=`#${index+1}`;details.textContent=`${levelLabel} • ${entry.correct}/${entry.total||10} • série ${entry.streak} • vitesse +${entry.speedBonus} • ${dateLabel}`;score.textContent=entry.score.toLocaleString("fr-FR")+" pts";item.append(rank,details,score);list.appendChild(item)})
   }
   function addLeaderboardScore(level,entry){const ranked=[...stats.classicLeaderboards[level],entry].sort((a,b)=>b.score-a.score||b.correct-a.correct||b.streak-a.streak||b.speedBonus-a.speedBonus||new Date(b.date)-new Date(a.date)),placement=ranked.indexOf(entry)+1;stats.classicLeaderboards[level]=ranked.slice(0,10);return placement}
+  const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  function yesterdayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)}
+  function currentDayStreak(){return stats.lastPlayDay===dayKey()||stats.lastPlayDay===yesterdayKey()?(Number(stats.dayStreak)||0):0}
+  function markPlayed(){const today=dayKey();if(stats.lastPlayDay===today)return;stats.dayStreak=stats.lastPlayDay===yesterdayKey()?(Number(stats.dayStreak)||0)+1:1;stats.lastPlayDay=today}
   function saveStats(){try{localStorage.setItem(storageKey,JSON.stringify(stats))}catch(e){}updateStats()}
 
   /* ---------- Tirages ---------- */
@@ -161,7 +165,7 @@
   function next(){state.index++;renderQuestion()}
   function finish(){
     if(!screens.game.classList.contains("active"))return;stopTimers();const total=Math.max(1,Math.min(state.questions.length,state.index+(state.locked?1:0))),accuracy=Math.round(state.correct/total*100),modeBonus=Math.floor(state.score/75)+Math.floor(state.classicSpeedBonus/25);
-    state.xpEarned=Math.max(10,state.correct*12+state.bestRun*3+modeBonus);stats.xp+=state.xpEarned;stats.games++;
+    state.xpEarned=Math.max(10,state.correct*12+state.bestRun*3+modeBonus);stats.xp+=state.xpEarned;stats.games++,markPlayed();
     const entry={score:state.score,correct:state.correct,total:state.questions.length,streak:state.bestRun,speedBonus:state.classicSpeedBonus,xp:state.xpEarned,difficulty:state.difficulty,date:new Date().toISOString()};state.classicPlacement=addLeaderboardScore("all",entry);state.classicDifficultyPlacement=state.difficulty==="all"?state.classicPlacement:addLeaderboardScore(state.difficulty,entry);saveStats();
     const placement=$("#classicPlacement");placement.classList.remove("hidden");const mainRank=state.classicPlacement<=10?`Général #${state.classicPlacement}`:"Général hors Top 10",levelRank=state.difficulty==="all"?mainRank:state.classicDifficultyPlacement<=10?`${state.difficulty.toUpperCase()} #${state.classicDifficultyPlacement}`:`${state.difficulty.toUpperCase()} hors Top 10`,shownPlacement=state.difficulty==="all"?state.classicPlacement:state.classicDifficultyPlacement;
     placement.replaceChildren();const pTitle=document.createElement("span"),pRank=document.createElement("b"),pInfo=document.createElement("small");pTitle.textContent=labels.placementTitle||"CLASSEMENT";pRank.textContent=shownPlacement<=10?`#${shownPlacement}`:"HORS TOP 10";pInfo.textContent=`${levelRank}${state.difficulty==="all"?"":` • ${mainRank}`} • ${state.score.toLocaleString("fr-FR")} points`;placement.append(pTitle,pRank,pInfo);
@@ -209,7 +213,7 @@
     else{state.memoryLock=true;state.memoryCombo=0;beep(false);setTimeout(()=>{first.classList.remove("flipped");card.classList.remove("flipped");state.memoryPlayer=state.memoryPlayer===0?1:0;state.memoryLock=false;updateDuelBoard()},750)}
   }
   function finishMemory(total){
-    stopTimers();const [one,two]=state.memoryScores,winner=one===two?"Égalité parfaite !":`Joueur ${one>two?1:2} remporte le duel !`;state.score=one+two;state.xpEarned=Math.max(25,Math.floor(state.score/8));stats.xp+=state.xpEarned;stats.games++;saveStats();
+    stopTimers();const [one,two]=state.memoryScores,winner=one===two?"Égalité parfaite !":`Joueur ${one>two?1:2} remporte le duel !`;state.score=one+two;state.xpEarned=Math.max(25,Math.floor(state.score/8));stats.xp+=state.xpEarned;stats.games++,markPlayed();saveStats();
     setResult({title:winner,message:`${total} paires trouvées en ${state.memoryMoves} coups.`,score:state.score,xp:state.xpEarned,details:[{value:one,label:"JOUEUR 1"},{value:two,label:"JOUEUR 2"},{value:state.memorySeconds+"s",label:"TEMPS"}]});
   }
 
@@ -249,7 +253,7 @@
       finish:(result={})=>{
         if(!session.alive||session.finished)return;session.finished=true;stopArcade();
         const score=Math.max(0,Math.round(Number(result.score)||0)),xp=Number.isFinite(Number(result.xp))&&result.xp!=null?Math.max(0,Math.round(Number(result.xp))):Math.max(10,Math.round(score/10));
-        stats.xp+=xp;stats.games++;saveStats();
+        stats.xp+=xp;stats.games++,markPlayed();saveStats();
         setResult({title:result.title||game.title,message:result.message||"",score,xp,details:Array.isArray(result.details)?result.details.slice(0,3):[]});
       },
       reducedMotion:reducedMotion()

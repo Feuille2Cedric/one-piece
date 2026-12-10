@@ -1,106 +1,124 @@
 /* =====================================================================
    CHASSEUR DE PRIMES — avis de recherche façon papier ancien
+   Fluidité : seules transform et opacity sont animées ; ombres, filtres et
+   dégradés restent statiques ; les effets (lueur, voile, tampon) sont des
+   calques dont on anime l'opacité.
    ===================================================================== */
-.arcade-body[data-game="bounty"]{--bounty-ink:#3b2614;--bounty-paper:#ecd9b0;--bounty-ok:#3fcf8e;--bounty-ko:#ff5b4d;--bounty-gold:#f2b632}
-.bounty-wrap{max-width:640px;margin:0 auto;padding:6px 0 10px;color:#f5efe2}
+.arcade-body[data-game="bounty"]{--bounty-ink:#3b2614;--bounty-ok:#3fcf8e;--bounty-ko:#ff5b4d;--bounty-gold:#f2b632}
+.bounty-wrap{max-width:640px;margin:0 auto;padding:6px 0 10px;color:#f5efe2;overflow-x:clip}
 
 /* ---------- vies + série ---------- */
 .bounty-status{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .bounty-lives{display:flex;gap:6px}
 .bounty-lives span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:19px;line-height:1;
   background:radial-gradient(circle at 35% 30%,#7a5232,#5a3a22 55%,#2e1d11);border:2px solid #c89a55;color:#fff3d6;
-  box-shadow:inset 0 -3px 6px #0008,0 0 10px #f2b63233;transition:transform .3s,opacity .3s,filter .3s}
-.bounty-lives span.off{opacity:.3;filter:grayscale(1);transform:scale(.82)}
-.bounty-streak{padding:7px 14px;border-radius:999px;border:1px solid #b6833f66;background:#0b2530;font:800 13px/1 "Rubik",system-ui,sans-serif;letter-spacing:1.5px;color:#cfe2dc;white-space:nowrap}
-.bounty-streak b{color:var(--bounty-gold);font-size:16px}
-.bounty-streak.hot{border-color:var(--bounty-gold);color:#ffe6ac;box-shadow:0 0 14px #f2b63266;animation:bountyHot 1.2s ease-in-out infinite alternate}
-@keyframes bountyHot{to{box-shadow:0 0 22px #ff8a00aa}}
+  box-shadow:inset 0 -3px 6px #0008;transition:transform .3s,opacity .3s}
+.bounty-lives span.off{opacity:.25;transform:scale(.8)}
+.bounty-streak{position:relative;padding:7px 14px;border-radius:999px;border:1px solid #b6833f66;background:#0b2530;
+  font:800 13px/1 "Rubik",system-ui,sans-serif;letter-spacing:1.5px;color:#cfe2dc;white-space:nowrap}
+.bounty-streak b{display:inline-block;min-width:2.3em;color:var(--bounty-gold);font-size:16px;font-variant-numeric:tabular-nums}
+.bounty-streak i{font-style:normal;opacity:0;transition:opacity .25s}
+.bounty-streak:after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--bounty-gold);
+  box-shadow:0 0 18px #ff8a00aa;opacity:0;pointer-events:none}
+.bounty-streak.hot{color:#ffe6ac}
+.bounty-streak.hot i{opacity:1}
+.bounty-streak.hot:after{animation:bountyHot 1.2s ease-in-out infinite alternate}
+@keyframes bountyHot{from{opacity:.35}to{opacity:1}}
 
 /* ---------- plateau ---------- */
 .bounty-board{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,34px);align-items:start}
-.bounty-slot{min-width:0;perspective:800px}
-.bounty-vs{position:absolute;left:50%;top:42%;z-index:3;transform:translate(-50%,-50%) rotate(-8deg);display:grid;place-items:center;
-  width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ef5a47,#a8321f);border:3px solid #f2b632;
+/* Les avis d'un même côté s'empilent dans une seule cellule : arrivée/départ sans décalage de mise en page. */
+.bounty-slot{min-width:0;display:grid}
+.bounty-slot>.bounty-poster{grid-area:1/1}
+.bounty-vs{position:absolute;left:50%;top:42%;z-index:5;display:grid;place-items:center;width:50px;height:50px;margin:-25px 0 0 -25px;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,#ef5a47,#a8321f);border:3px solid #f2b632;transform:rotate(-8deg);
   color:#fff;font:900 italic 18px/1 "Rubik",system-ui,sans-serif;box-shadow:0 4px 0 #5e170d,0 8px 18px #0009;pointer-events:none}
+.bounty-vs:before,.bounty-vs:after{position:absolute;inset:-3px;display:grid;place-items:center;border-radius:50%;
+  font:900 24px/1 system-ui,sans-serif;opacity:0;transform:scale(.5);transition:opacity .18s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+.bounty-vs:before{content:"✔";background:radial-gradient(circle at 35% 30%,#6ff0b0,#1c8a57);border:3px solid #bfffdc;box-shadow:0 0 24px #3fcf8eaa}
+.bounty-vs:after{content:"✘";background:radial-gradient(circle at 35% 30%,#ff8a80,#a3202c);border:3px solid #ffd0cc;box-shadow:0 0 24px #ff5b4daa}
+.bounty-board.ok .bounty-vs:before,.bounty-board.ko .bounty-vs:after{opacity:1;transform:none}
 
 /* ---------- avis de recherche ---------- */
-.bounty-poster{--bounty-h:30;position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 11px 10px;
-  color:var(--bounty-ink);text-align:center;cursor:pointer;user-select:none;outline:none;border-radius:3px;
+.bounty-poster{--bounty-h:30;--rot:-1.4deg;position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 11px 10px;
+  color:var(--bounty-ink);text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  border-radius:3px;touch-action:manipulation;will-change:transform;
   background:
     radial-gradient(ellipse at 20% 10%,#fff6dc88,transparent 45%),
     radial-gradient(ellipse at 85% 90%,#8b5a2b44,transparent 50%),
     radial-gradient(circle at 70% 30%,#a0703a22 0 6%,transparent 7%),
     radial-gradient(circle at 15% 75%,#a0703a26 0 4%,transparent 5%),
     linear-gradient(170deg,#f3e3bd,#e6cf9d 55%,#d8b97f);
-  box-shadow:inset 0 0 0 1px #8b5a2b55,inset 0 0 28px #8b5a2b88,inset 0 0 6px #5a3a22aa,0 10px 24px #000a,0 2px 0 #2e1d11;
-  transform:rotate(-1.4deg);transition:transform .2s,box-shadow .25s,filter .25s}
-.bounty-right .bounty-poster,.bounty-poster.bounty-right{transform:rotate(1.4deg)}
+  box-shadow:inset 0 0 0 1px #8b5a2b55,inset 0 0 22px #8b5a2b77,0 10px 22px #000a,0 2px 0 #2e1d11;
+  transform:rotate(var(--rot));transition:transform .2s ease-out}
+.bounty-poster.bounty-r{--rot:1.4deg}
 .bounty-poster:before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#ffb39e,#d94736 60%,#7a1f16);box-shadow:0 2px 3px #0008;z-index:2}
-.bounty-poster:hover{transform:rotate(0) translateY(-3px);box-shadow:inset 0 0 0 1px #8b5a2b55,inset 0 0 28px #8b5a2b88,0 14px 30px #000c,0 0 0 2px #f2b63299}
-.bounty-wanted{font:400 clamp(26px,7vw,44px)/.9 "Pirata One",Georgia,serif;letter-spacing:2px;color:#2b1a0c;text-shadow:1px 1px 0 #fff3}
+  background:radial-gradient(circle at 35% 30%,#ffb39e,#d94736 60%,#7a1f16);box-shadow:0 2px 3px #0008;z-index:6}
+@media (hover:hover){.bounty-poster:not(.bounty-leaving):hover{transform:rotate(0deg) translateY(-4px)}}
+.bounty-poster.bounty-leaving{pointer-events:none;z-index:0}
+.bounty-wanted{font:400 clamp(26px,7vw,44px)/.9 "Pirata One",Georgia,serif;letter-spacing:2px;color:#2b1a0c}
 .bounty-photo{position:relative;width:100%;aspect-ratio:1/0.86;margin:6px 0 4px;border:3px solid #3b2614;overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 38%,hsl(var(--bounty-h) 45% 72%) 0,hsl(var(--bounty-h) 35% 52%) 55%,hsl(var(--bounty-h) 30% 30%) 100%);
-  box-shadow:inset 0 0 0 2px #e6cf9d,inset 0 0 22px #0007}
-.bounty-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#3b261444),repeating-linear-gradient(0deg,#0000 0 3px,#3b26140d 3px 4px);mix-blend-mode:multiply}
-.bounty-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(48px,14vw,88px);line-height:1;
-  filter:sepia(.35) saturate(1.1) drop-shadow(0 4px 2px #0006)}
+  background:radial-gradient(circle at 50% 38%,hsl(var(--bounty-h) 45% 72%) 0,hsl(var(--bounty-h) 35% 52%) 55%,hsl(var(--bounty-h) 30% 30%) 100%)}
+/* grain + vignette par-dessus la photo (statique, sans mode de fusion) */
+.bounty-photo:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,transparent 55%,#3b261466 100%),repeating-linear-gradient(0deg,#0000 0 3px,#3b26140f 3px 4px);
+  box-shadow:inset 0 0 0 2px #e6cf9d,inset 0 0 18px #0006}
+.bounty-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(48px,14vw,88px);line-height:1;filter:sepia(.35) drop-shadow(0 4px 2px #0006)}
+.bounty-img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 0%;
+  filter:sepia(.32) saturate(.9) contrast(1.04);opacity:0;transition:opacity .3s}
+.bounty-img.loaded{opacity:1}
 .bounty-doa{font:800 clamp(9px,2.4vw,12px)/1 "Rubik",system-ui,sans-serif;letter-spacing:clamp(1px,.6vw,3px);color:#2b1a0c}
-.bounty-name{margin-top:5px;font:400 clamp(17px,4.6vw,26px)/1 "Pirata One",Georgia,serif;letter-spacing:.5px;color:#1e1207;
-  overflow-wrap:anywhere;min-height:1em}
-.bounty-title{margin-top:2px;font:italic 600 clamp(9.5px,2.6vw,12px)/1.2 Georgia,serif;color:#6b4a2a;min-height:2.4em;display:flex;align-items:center;justify-content:center}
-.bounty-amount{display:flex;align-items:baseline;justify-content:center;gap:3px;width:100%;margin-top:4px;padding:5px 2px;border-top:2px solid #3b261455;border-bottom:2px solid #3b261455;
-  font:400 clamp(15px,4.4vw,25px)/1 "Pirata One",Georgia,serif;color:#1e1207;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bounty-name{margin-top:5px;height:2em;display:flex;align-items:center;justify-content:center;font:400 clamp(17px,4.6vw,26px)/1 "Pirata One",Georgia,serif;letter-spacing:.5px;color:#1e1207;
+  overflow-wrap:anywhere;overflow:hidden}
+.bounty-title{margin-top:2px;font:italic 600 clamp(9.5px,2.6vw,12px)/1.2 Georgia,serif;color:#6b4a2a;height:2.4em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bounty-amount{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:100%;margin-top:4px;padding:5px 2px;overflow:hidden;
+  border-top:2px solid #3b261455;border-bottom:2px solid #3b261455;
+  font:400 clamp(15px,4.4vw,25px)/1 "Pirata One",Georgia,serif;color:#1e1207;white-space:nowrap}
 .bounty-amount b{font:900 .85em/1 Georgia,serif;color:#7a1f16}
-.bounty-amount span{min-width:0;overflow:hidden;text-overflow:clip}
 .bounty-amount i{font-style:normal}
-.bounty-amount.is-hidden span{letter-spacing:4px;color:#7a1f16;filter:blur(.4px);animation:bountyBlink 1.1s ease-in-out infinite}
+/* le compteur : chiffres à chasse fixe, largeur figée par le script, mise en page confinée */
+.bounty-num{display:inline-block;height:1.05em;line-height:1.05;overflow:hidden;font-variant-numeric:tabular-nums lining-nums;contain:layout paint style;text-align:center;will-change:opacity}
+.bounty-amount.is-hidden .bounty-num{letter-spacing:4px;color:#7a1f16;animation:bountyBlink 1.1s ease-in-out infinite}
 @keyframes bountyBlink{50%{opacity:.45}}
+/* reflet doré pendant la révélation : un calque qui glisse (transform) */
+.bounty-amount:after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#f2b63277,transparent);opacity:0;transform:translateX(-110%)}
+.bounty-poster.revealing .bounty-amount:after{opacity:1;animation:bountyShine .5s linear infinite}
+@keyframes bountyShine{from{transform:translateX(-110%)}to{transform:translateX(190%)}}
 .bounty-marine{margin-top:6px;font:800 clamp(8px,2vw,10px)/1 "Rubik",system-ui,sans-serif;letter-spacing:4px;color:#5a3a22}
 
-/* tampon de résultat */
-.bounty-stamp{position:absolute;left:50%;top:36%;z-index:4;padding:6px 10px;border:4px double currentColor;border-radius:8px;
-  font:900 clamp(14px,4vw,22px)/1 "Rubik",system-ui,sans-serif;letter-spacing:2px;white-space:nowrap;
-  transform:translate(-50%,-50%) rotate(-14deg) scale(2.2);opacity:0;pointer-events:none;mix-blend-mode:multiply}
+/* calques d'état : voile (perdant), lueur (gagnant), tampon */
+.bounty-dim,.bounty-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s}
+.bounty-dim{z-index:3;background:#2b1d12;mix-blend-mode:normal}
+.bounty-glow{z-index:-1;box-shadow:0 0 0 3px #f2b632,0 0 26px #f2b632aa}
+.bounty-poster.loser .bounty-dim{opacity:.38}
+.bounty-poster.winner .bounty-glow{opacity:1}
+.bounty-stamp{position:absolute;left:50%;top:36%;z-index:4;margin-left:-50%;width:100%;display:grid;place-items:center;pointer-events:none;opacity:0;
+  transform:rotate(-14deg) scale(2.2);transition:opacity .18s,transform .28s cubic-bezier(.2,1.6,.4,1)}
+.bounty-stamp:before{padding:6px 10px;border:4px double currentColor;border-radius:8px;background:#f3e3bd55;
+  font:900 clamp(13px,3.8vw,22px)/1 "Rubik",system-ui,sans-serif;letter-spacing:2px;white-space:nowrap}
 .bounty-poster.winner .bounty-stamp:before{content:"GROS POISSON"}
 .bounty-poster.loser .bounty-stamp:before{content:"MENU FRETIN"}
-.bounty-poster.winner .bounty-stamp{color:#a8321f;opacity:.9;transform:translate(-50%,-50%) rotate(-14deg) scale(1);transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .2s}
-.bounty-poster.loser .bounty-stamp{color:#3b2614;opacity:.55;transform:translate(-50%,-50%) rotate(10deg) scale(.8);transition:transform .28s,opacity .2s}
-.bounty-poster.loser{filter:grayscale(.55) brightness(.8)}
-.bounty-poster.winner{box-shadow:inset 0 0 0 1px #8b5a2b55,inset 0 0 28px #8b5a2b88,0 10px 24px #000a,0 0 0 3px #f2b632,0 0 26px #f2b632aa}
+.bounty-poster.winner .bounty-stamp{color:#a8321f;opacity:.92;transform:rotate(-14deg) scale(1)}
+.bounty-poster.loser .bounty-stamp{color:#f3e3bd;opacity:.8;transform:rotate(10deg) scale(.85)}
 
-/* révélation */
-.bounty-poster.revealing .bounty-amount{background:linear-gradient(90deg,transparent,#f2b63255,transparent);background-size:200% 100%;animation:bountyShine .5s linear infinite}
-.bounty-poster.revealing .bounty-amount span{animation:none;filter:none;letter-spacing:0;color:#1e1207}
-@keyframes bountyShine{from{background-position:200% 0}to{background-position:-200% 0}}
-.bounty-in{animation:bountyDrop .45s cubic-bezier(.2,1.3,.4,1) both}
-.bounty-slot-right .bounty-in{animation-name:bountyDropR}
-@keyframes bountyDrop{from{opacity:0;transform:translateY(-40px) rotate(-8deg)}to{opacity:1;transform:rotate(-1.4deg)}}
-@keyframes bountyDropR{from{opacity:0;transform:translateY(-40px) rotate(8deg)}to{opacity:1;transform:rotate(1.4deg)}}
-
-/* retours juste / faux */
-.bounty-board.ok .bounty-vs{background:radial-gradient(circle at 35% 30%,#6ff0b0,#1c8a57);border-color:#bfffdc;box-shadow:0 4px 0 #0b4d2e,0 0 26px #3fcf8eaa}
-.bounty-board.ok .bounty-vs{font-size:0}.bounty-board.ok .bounty-vs:after{content:"✔";font-size:24px}
-.bounty-board.ko .bounty-vs{background:radial-gradient(circle at 35% 30%,#ff8a80,#a3202c);border-color:#ffd0cc;box-shadow:0 4px 0 #5e0f17,0 0 26px #ff5b4daa}
-.bounty-board.ko .bounty-vs{font-size:0}.bounty-board.ko .bounty-vs:after{content:"✘";font-size:24px}
-.bounty-board.shake{animation:bountyShake .42s ease-in-out}
-@keyframes bountyShake{15%{transform:translateX(-9px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-
-/* ---------- question + boutons ---------- */
-.bounty-question{min-height:4.4em;margin:16px 4px 12px;text-align:center;font:500 15px/1.45 "Rubik",system-ui,sans-serif;color:#e8dcc2}
+/* ---------- question + boutons (hauteur fixe : pas de décalage) ---------- */
+.bounty-question{height:5.4em;overflow:hidden;margin:16px 4px 12px;display:flex;justify-content:center;align-items:center;
+  text-align:center;font:500 15px/1.45 "Rubik",system-ui,sans-serif;color:#e8dcc2}
+.bounty-qi{display:block;max-width:100%}
 .bounty-question b{color:#ffd36b}
 .bounty-next{display:block;margin-top:3px;font-size:12.5px;color:#9fd8d2;font-style:italic}
 .bounty-ok{color:var(--bounty-ok);font-weight:900}
 .bounty-ko{color:var(--bounty-ko);font-weight:900}
 .bounty-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bounty-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border:0;border-radius:13px;cursor:pointer;color:#fff;
-  font:900 italic 17px/1 "Rubik",system-ui,sans-serif;letter-spacing:.8px;transition:transform .12s,filter .15s,opacity .2s}
+  font:900 italic 17px/1 "Rubik",system-ui,sans-serif;letter-spacing:.8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s,opacity .2s}
 .bounty-btn span{font-style:normal;font-size:20px}
 .bounty-up{background:linear-gradient(#2fbf7a,#17834f);box-shadow:0 5px 0 #0b4d2e,0 8px 18px #0006}
 .bounty-down{background:linear-gradient(#ef5a47,#b3301f);box-shadow:0 5px 0 #6e1a10,0 8px 18px #0006}
-.bounty-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px)}
-.bounty-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #0007}
+@media (hover:hover){.bounty-btn:hover:not(:disabled){transform:translateY(-2px)}}
+.bounty-btn:active:not(:disabled){transform:translateY(3px)}
 .bounty-btn:focus-visible{outline:3px solid #f2b632;outline-offset:3px}
 .bounty-btn:disabled{cursor:default;opacity:.45}
 .bounty-btn.picked{opacity:1;outline:3px solid #f2b632;outline-offset:2px}
@@ -108,12 +126,13 @@
 
 @media (max-width:480px){
   .bounty-poster{padding:10px 7px 8px}
-  .bounty-vs{width:40px;height:40px;font-size:15px}
-  .bounty-question{font-size:14px;margin-top:12px}
+  .bounty-vs{width:40px;height:40px;margin:-20px 0 0 -20px;font-size:15px}
+  .bounty-vs:before,.bounty-vs:after{font-size:19px}
+  .bounty-question{font-size:14px;height:6em;margin-top:12px}
   .bounty-btn{min-height:54px;font-size:15px}
   .bounty-lives span{width:30px;height:30px;font-size:17px}
   .bounty-streak{font-size:12px;padding:6px 11px}
 }
 @media (prefers-reduced-motion:reduce){
-  .arcade-body[data-game="bounty"] *{animation:none!important;transition:none!important}
+  .arcade-body[data-game="bounty"] *,.arcade-body[data-game="bounty"] *:before,.arcade-body[data-game="bounty"] *:after{animation:none!important;transition:none!important}
 }
